@@ -1,11 +1,13 @@
 import { useMemo, useCallback } from 'react'
 import { FlatList, Pressable, Text, View } from 'react-native'
+import type { ListRenderItemInfo } from 'react-native'
 import { useRouter } from 'expo-router'
 import { CoinListItem } from '@/src/components/coin-list-item'
 import { SkeletonList } from '@/src/components/skeleton'
 import { TotalBalanceCard } from '@/src/components/total-balance-card'
 import { useTopCoins } from '@/src/hooks/use-top-coins'
 import { usePortfolioStore } from '@/src/store/portfolio-store'
+import type { CoinMarket } from '@/src/types/coin'
 import { getTotalBalance } from '@/src/utils/portfolio'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -34,7 +36,9 @@ export default function HomeScreen() {
   const noop = useCallback(() => { }, [])
 
   const renderItem = useCallback(
-    ({ item }) => <CoinListItem coin={item} onPress={coinActions.get(item.id) ?? noop} />,
+    ({ item }: ListRenderItemInfo<CoinMarket>) => (
+      <CoinListItem coin={item} onPress={coinActions.get(item.id) ?? noop} />
+    ),
     [coinActions, noop]
   )
 
@@ -78,7 +82,7 @@ export default function HomeScreen() {
           We could not load the latest prices. {errorMessage || 'Try again.'}
         </Text>
         <Pressable
-          onPress={refetch}
+          onPress={() => refetch()}
           className="mt-4 items-center rounded-full bg-white/10 px-4 py-2"
         >
           <Text className="text-xs font-semibold uppercase text-white/80">
